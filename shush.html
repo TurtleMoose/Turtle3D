@@ -1,0 +1,417 @@
+<html>
+    <canvas style="left:0;top:0;position:fixed;"id="cnv"></canvas>
+    <div id="fps"style="position:absolute;left:0;top:0;">fps</div>
+</html>
+<script>
+    let ohcrap=0.00;
+    //thank you to /u/ivanhoe90 on reddit for initial 3d demo, 
+    //thats probably where any useful comments came from
+    // Geometry of a Model
+    let boxes = [];
+    class box {
+        constructor(centerx, centery, centerz, width, height, depth, color){
+            this.x = centerx*-1; this.y = centery*-1; this.z = centerz*-1;
+            this.w = width; this.h = height; this.d = depth; this.c = color;
+            this.pnts = [this.x-(this.w/2),this.y-(this.h/2),this.z-(this.d/2),this.x+(this.w/2),this.y-(this.h/2),this.z-(this.d/2),
+                         this.x+(this.w/2),this.y-(this.h/2),this.z+(this.d/2),this.x-(this.w/2),this.y-(this.h/2),this.z+(this.d/2),
+                         this.x-(this.w/2),this.y+(this.h/2),this.z-(this.d/2),this.x+(this.w/2),this.y+(this.h/2),this.z-(this.d/2),
+                         this.x+(this.w/2),this.y+(this.h/2),this.z+(this.d/2),this.x-(this.w/2),this.y+(this.h/2),this.z+(this.d/2)];
+            this.tgls = [0,1,2,  2,3,0,  4,5,6,  6,7,4,  0,1,4,  1,4,5,  1,2,5,  2,5,6,  2,3,6,  3,6,7,  3,0,7,  0,7,4];
+            boxes.push(this);
+        }
+        set angle(angle){this.angle = angle}
+        get points(){return this.pnts;}
+        get moddedtrngls() {//all i'm trying to do is make the faces right
+            let out = [];
+            let campos = [playerX, playerY, playerZ];
+            //yeah so loops don't like being called 1440 times a second
+            //distance of every point from the camera
+            let dis = [Math.abs(campos[0]-this.pnts[0]),Math.abs(campos[1]-this.pnts[1]),Math.abs(campos[2]-this.pnts[2]),
+                       Math.abs(campos[0]-this.pnts[3]),Math.abs(campos[1]-this.pnts[4]),Math.abs(campos[2]-this.pnts[5]),
+                       Math.abs(campos[0]-this.pnts[6]),Math.abs(campos[1]-this.pnts[7]),Math.abs(campos[2]-this.pnts[8]),
+                       Math.abs(campos[0]-this.pnts[9]),Math.abs(campos[1]-this.pnts[10]),Math.abs(campos[2]-this.pnts[11]),
+                       Math.abs(campos[0]-this.pnts[12]),Math.abs(campos[1]-this.pnts[13]),Math.abs(campos[2]-this.pnts[14]),
+                       Math.abs(campos[0]-this.pnts[15]),Math.abs(campos[1]-this.pnts[16]),Math.abs(campos[2]-this.pnts[17]),
+                       Math.abs(campos[0]-this.pnts[18]),Math.abs(campos[1]-this.pnts[19]),Math.abs(campos[2]-this.pnts[20]),
+                       Math.abs(campos[0]-this.pnts[21]),Math.abs(campos[1]-this.pnts[22]),Math.abs(campos[2]-this.pnts[23])];
+            //    document.getElementById("tem").textContent = campos;
+            dis = [(dis[0]+dis[1]+dis[2])/3,
+                   (dis[3]+dis[4]+dis[5])/3,
+                   (dis[6]+dis[7]+dis[8])/3,
+                   (dis[9]+dis[10]+dis[11])/3,
+                   (dis[12]+dis[13]+dis[14])/3,
+                   (dis[15]+dis[16]+dis[17])/3,
+                   (dis[18]+dis[19]+dis[20])/3,
+                   (dis[21]+dis[22]+dis[23])/3];
+
+            dis = [(dis[0]+dis[1]+dis[2])/3,
+                   (dis[2]+dis[3]+dis[0])/3,
+                   (dis[4]+dis[5]+dis[6])/3,
+                   (dis[6]+dis[7]+dis[4])/3,
+                   (dis[0]+dis[1]+dis[4])/3,
+                   (dis[1]+dis[4]+dis[5])/3,
+                   (dis[1]+dis[2]+dis[5])/3,
+                   (dis[2]+dis[5]+dis[6])/3,//oh my
+                   (dis[2]+dis[3]+dis[6])/3,//this is horrible
+                   (dis[3]+dis[6]+dis[7])/3,//hahahahahaha
+                   (dis[3]+dis[0]+dis[7])/3,//I love it
+                   (dis[0]+dis[7]+dis[4])/3];
+            //sets the temp list to the dis list
+            let temp = [dis[0],dis[1],dis[2],dis[3],dis[4],dis[5],dis[6],dis[7],dis[8],dis[9],dis[10],dis[11]];
+            temp.sort(function(a, b) {
+                return a - b;
+            });
+            let ohno = [];
+            for(var i=0;i<12;i++){
+                for(var j=0;j<12;j++){
+                    if(temp[i]==dis[j]&&!ohno.includes(j)){//haha i don't know
+                        ohno.push(j);
+                        break;
+                    }  
+                }
+            }
+            let okreally = [];//wow so many very informative names already
+            for(var i=0;i<ohno.length;i++){
+                okreally.push(this.tgls[(ohno[i]*3)],this.tgls[(ohno[i]*3)+1],this.tgls[(ohno[i]*3)+2]);
+            }
+            //  document.getElementById("tem").textContent = temp;
+            //  document.getElementById("dis").textContent = okreally;
+            //the best part of this is that it doesn't entirely work...
+            return okreally;
+        }
+        get color(){
+            return this.c;
+        }
+        get distance(){
+            this.dista = Math.sqrt(((this.x - playerX)*(this.x - playerX))+((this.y - playerY)*(this.y - playerY))+((this.z - playerZ)*(this.z - playerZ)));
+            return this.dista;
+        }
+
+    }
+    //build boxes here
+    //S
+    const box0 = new box(3.5,1,-4,0.5,1,0.5,"rgba(255,0,0,1)");
+    const box1 = new box(3,1.5,-4,1.5,0.5,0.5,"rgba(255,0,0,1)");
+    const box2 = new box(3,0.5,-4,1.5,0.5,0.5,"rgba(255,0,0,1)");
+    const box3 = new box(2.5,0,-4,0.5,1,0.5,"rgba(255,0,0,1)");
+    const box4 = new box(3,-0.5,-4,1.5,0.5,0.5,"rgba(255,0,0,1)");
+    //H
+    const box5 = new box(1.5,0.5,-4,0.5,2.5,0.5,"rgba(255,0,0,1)");
+    const box6 = new box(0.5,0.5,-4,0.5,2.5,0.5,"rgba(255,0,0,1)");
+    const box7 = new box(1,0.5,-4,0.5,0.5,0.5,"rgba(255,0,0,1)");
+    //U
+    const box8 = new box(-0.5,0.5,-4,0.5,2.5,0.5,"rgba(255,0,0,1)");
+    const box9 = new box(-1.5,0.5,-4,0.5,2.5,0.5,"rgba(255,0,0,1)");
+    const boxA = new box(-1,-0.5,-4,0.5,0.5,0.5,"rgba(255,0,0,1)");
+    //S
+    const boxB = new box(-2.5,1,-4,0.5,1,0.5,"rgba(255,0,0,1)");
+    const boxC = new box(-3,1.5,-4,1.5,0.5,0.5,"rgba(255,0,0,1)");
+    const boxD = new box(-3,0.5,-4,1.5,0.5,0.5,"rgba(255,0,0,1)");
+    const boxE = new box(-3.5,0,-4,0.5,1,0.5,"rgba(255,0,0,1)");
+    const boxF = new box(-3,-0.5,-4,1.5,0.5,0.5,"rgba(255,0,0,1)");
+    //H
+    const boxG = new box(-4.5,0.5,-4,0.5,2.5,0.5,"rgba(255,0,0,1)");
+    const boxH = new box(-5.5,0.5,-4,0.5,2.5,0.5,"rgba(255,0,0,1)");
+    const boxI = new box(-5,0.5,-4,0.5,0.5,0.5,"rgba(255,0,0,1)");
+    
+    //S
+    const boxJ = new box(3.5,6,-4,0.5,1,0.5,"rgba(0,255,0,1)");
+    const boxK = new box(3,6.5,-4,1.5,0.5,0.5,"rgba(0,255,0,1)");
+    const boxL = new box(3,5.5,-4,1.5,0.5,0.5,"rgba(0,255,0,1)");
+    const boxM = new box(2.5,5,-4,0.5,1,0.5,"rgba(0,255,0,1)");
+    const boxN = new box(3,4.5,-4,1.5,0.5,0.5,"rgba(0,255,0,1)");
+    //H
+    const boxO = new box(1.5,5.5,-4,0.5,2.5,0.5,"rgba(0,255,0,1)");
+    const boxP = new box(0.5,5.5,-4,0.5,2.5,0.5,"rgba(0,255,0,1)");
+    const boxQ = new box(1,5.5,-4,0.5,0.5,0.5,"rgba(0,255,0,1)");
+    //U
+    const boxR = new box(-0.5,5.5,-4,0.5,2.5,0.5,"rgba(0,255,0,1)");
+    const boxS = new box(-1.5,5.5,-4,0.5,2.5,0.5,"rgba(0,255,0,1)");
+    const boxT = new box(-1,4.5,-4,0.5,0.5,0.5,"rgba(0,255,0,1)");
+    //S
+    const boxU = new box(-2.5,6,-4,0.5,1,0.5,"rgba(0,255,0,1)");
+    const boxV = new box(-3,6.5,-4,1.5,0.5,0.5,"rgba(0,255,0,1)");
+    const boxW = new box(-3,5.5,-4,1.5,0.5,0.5,"rgba(0,255,0,1)");
+    const boxX = new box(-3.5,5,-4,0.5,1,0.5,"rgba(0,255,0,1)");
+    const boxY = new box(-3,4.5,-4,1.5,0.5,0.5,"rgba(0,255,0,1)");
+    //H
+    const boxZ = new box(-4.5,5.5,-4,0.5,2.5,0.5,"rgba(0,255,0,1)");
+    const box55 = new box(-5.5,5.5,-4,0.5,2.5,0.5,"rgba(0,255,0,1)");
+    const box56 = new box(-5,5.5,-4,0.5,0.5,0.5,"rgba(0,255,0,1)");
+    
+    //S
+    const box01 = new box(3.5,11,-4,0.5,1,0.5,"rgba(255,0,0,1)");
+    const box11 = new box(3,10.5,-4,1.5,0.5,0.5,"rgba(255,0,0,1)");
+    const box21 = new box(3,11.5,-4,1.5,0.5,0.5,"rgba(255,0,0,1)");
+    const box31 = new box(2.5,10,-4,0.5,1,0.5,"rgba(255,0,0,1)");
+    const box41 = new box(3,9.5,-4,1.5,0.5,0.5,"rgba(255,0,0,1)");
+    //H
+    const box51 = new box(1.5,10.5,-4,0.5,2.5,0.5,"rgba(255,0,0,1)");
+    const box61 = new box(0.5,10.5,-4,0.5,2.5,0.5,"rgba(255,0,0,1)");
+    const box71 = new box(1,10.5,-4,0.5,0.5,0.5,"rgba(255,0,0,1)");
+    //U
+    const box81 = new box(-0.5,10.5,-4,0.5,2.5,0.5,"rgba(255,0,0,1)");
+    const box91 = new box(-1.5,10.5,-4,0.5,2.5,0.5,"rgba(255,0,0,1)");
+    const boxA1 = new box(-1,9.5,-4,0.5,0.5,0.5,"rgba(255,0,0,1)");
+    //S
+    const boxB1 = new box(-2.5,11,-4,0.5,1,0.5,"rgba(255,0,0,1)");
+    const boxC1 = new box(-3,11.5,-4,1.5,0.5,0.5,"rgba(255,0,0,1)");
+    const boxD1 = new box(-3,10.5,-4,1.5,0.5,0.5,"rgba(255,0,0,1)");
+    const boxE1 = new box(-3.5,10,-4,0.5,1,0.5,"rgba(255,0,0,1)");
+    const boxF1 = new box(-3,9.5,-4,1.5,0.5,0.5,"rgba(255,0,0,1)");
+    //H
+    const boxG1 = new box(-4.5,10.5,-4,0.5,2.5,0.5,"rgba(255,0,0,1)");
+    const boxH1 = new box(-5.5,10.5,-4,0.5,2.5,0.5,"rgba(255,0,0,1)");
+    const boxI1 = new box(-5,10.5,-4,0.5,0.5,0.5,"rgba(255,0,0,1)");
+    //rendering
+    let strokeit = false;//questionable variable name
+    let fillit = true;
+    //player fov: 600 is about normal
+    let fov = 600;
+    //player movement speed (note: per frame)
+    let playerSpeed = 0.1;
+    //Where should the player spawn
+    let playerXspawn = -1, playerYspawn = 0, playerZspawn = 1;
+
+    //this might be confusing seeing above, but this is initializing the
+    //player coordinates. The coordinates are later set to the spawn area
+    //with the setCamPos function.
+    let playerX = 0, playerY = 0, playerZ = 0;
+    var cnv = document.getElementById("cnv"), ctx = cnv.getContext("2d");
+    cnv.width = window.innerWidth;  cnv.height = window.innerHeight;
+    let lasttimeupdate = Date.now();
+    let timedifference;
+    let Key = {
+        pressed: {},
+        up: "ArrowUp",
+        left: "ArrowLeft",
+        right: "ArrowRight",
+        down: "ArrowDown",
+        w: "w",
+        s: "s",
+        a: "a",
+        d: "d",
+        e: "e",
+        q: "q",
+        isDown: function (key){
+            return this.pressed[key];
+        },
+        keydown: function (event){
+            this.pressed[event.key] = true;
+        },
+        keyup: function (event){
+            delete this.pressed[event.key];
+        }
+    }
+    window.addEventListener("keyup", function(event) {
+        Key.keyup(event);
+    });
+    window.addEventListener("keydown", function(event) {
+        Key.keydown(event);
+        shootme=true;
+    });
+    var ere = 0;
+    var t = ((Math.PI*2)*1000000000);
+    let forward, back, left, right;
+    function changeCamPos(x,y,z){
+        //move the camera by a specific distance
+        let xchange = x-playerX, zchange = z-playerZ;
+        for(var i=0;i<boxes.length;i++){
+            for(var j=0;j<24;j+=3){
+                boxes[i].pnts[j]+=xchange;
+            }
+            for(var j=2;j<24;j+=3){
+                boxes[i].pnts[j]+=zchange;
+            }
+        }
+        playerX += x;
+        playerY += y;
+        playerZ += z;
+    }
+    function setCamPos(x,y,z){
+        //set camera position
+        let xchange = x-playerX, zchange = z-playerZ;
+        for(var i=0;i<boxes.length;i++){
+            for(var j=0;j<24;j+=3){
+                boxes[i].pnts[j]+=xchange;
+            }
+            for(var j=2;j<24;j+=3){
+                boxes[i].pnts[j]+=zchange;
+            }
+        }
+        //so this made this function work and i just stumbled on it
+        //my best guess is that i forgot how my code worked and that this makes it work
+        playerX = x;
+        //there's no way this will stay working
+        playerY = y;
+        playerZ = z;
+    }
+    //this is here when the game would start to set the inital points
+    setCamPos(playerXspawn, playerYspawn, playerZspawn);
+    //changeCamPos(1, 0, 1);
+    let shootme = false;
+    update();
+    function update() {
+        cnv.width = window.innerWidth;  cnv.height = window.innerHeight;
+        if(Key.isDown(Key.left)){t-=0.07;}
+        if(Key.isDown(Key.right)){t+=0.07;}
+        if(Key.isDown(Key.up)){playerY+=0.1;}
+        if(Key.isDown(Key.down)){playerY-=0.1;}
+        if(Key.isDown(Key.e)){fov+=10;}
+        if(Key.isDown(Key.q)){fov-=10;}//reverse of what you'd think
+        if(Key.isDown(Key.w)){forward=true;}else{forward=false;}
+        if(Key.isDown(Key.s)){back=true;}else{back=false;}
+        if(Key.isDown(Key.a)){left=true;}else{left=false;}
+        if(Key.isDown(Key.d)){right=true;}else{right=false;}
+        var s=Math.sin(t), c=Math.cos(t);
+        let move = movementXZ(left,right,forward,back,(t*(180/Math.PI)),playerSpeed);
+        playerX += move[0]; playerZ += move[1];
+        // document.getElementById("ang").textContent = move;
+        console.log(Key.pressed);
+        for(var i=0;i<boxes.length;i++){
+            for(var j=0;j<24;j+=3){
+                boxes[i].pnts[j]+=move[0];
+            }
+            for(var j=2;j<24;j+=3){
+                boxes[i].pnts[j]+=move[1];
+            }
+        }
+        //1a, 1c, 3a & 3c: keep, sine and cosine (no idea why)
+        //3d: basically 3rd person camera distance
+        //3b: vertical fov maybe?
+        //2b: stretches height of box
+        //2d: height of box (negative box up, positive box down)
+        //1b, 2a & 2c: skew box (keep at 0)
+        //1d: move box left/right
+        //       1 a b  c d 2 a b c  d  3 a b c d
+        var mat = [c,0,-s,0,  0,1,0,playerY,  s,0,c,0];
+        ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+        // let imageData = ctx.getImageData(0,0,window.innerWidth,window.innerHeight);
+        //ordered clones boxes
+        let ordered = [];
+        for(var i=0;i<boxes.length;i++){
+            ordered.push(boxes[i].distance);
+        }
+        //WHY DOES THIS FIX IT
+        ordered.reverse();
+        //WHY DOES REVERSING IT TWICE AT THIS POINT WORK 
+        //THIS IS FREAKING CURSED
+        //boxesdist is a clone of ordered at this point
+        let boxesdist = [];
+        for(var i=0;i<ordered.length;i++){
+            boxesdist.push(ordered[i]);
+        }
+        //ordered sorts numerically
+        ordered.sort(function(a, b) {
+            return a - b;
+        });
+        //HOLY CRAP
+        //WHAT THE HELL HOW DID THIS WORK???
+        //THIS MAKES THE Z-INDEXING WORK I HAVE NO IDEA HOW WHAT THE HECK
+        ordered.reverse();
+        //now boxesdist is still in the order of boxes
+        //but ordered is sorted by distance
+        // document.getElementById("dis").textContent = boxesdist+" "+ordered;
+        //sort things
+        let ordboxes = [];
+        for(var i=0;i<boxes.length;i++){
+            for(var j=0;j<boxes.length;j++){
+                if(ordered[i]==boxesdist[j]&&!ordboxes.includes(j)){//double value protection
+                    //also God help the user to not put more than 4 things the same
+                    //distance from the camera at once or they might be screwed
+                    ordboxes.push(j);
+                    break;
+                }
+            }
+        }//this has to be so inefficent
+        let moddedboxes = [];
+        for(var i=0;i<boxes.length;i++){
+            moddedboxes.push(boxes[ordboxes[i]]);
+        }
+        // document.getElementById("fps").textContent = ordboxes;
+        //draws the boxes, the further in the list the closer to the camera it has to be
+        for(var i=0;i<boxes.length;i++){
+            draw(moddedboxes[i].points, moddedboxes[i].moddedtrngls, mat, moddedboxes[i].color);
+        }
+        playerY+=ohcrap;if(playerY>=10){playerY=0}ohcrap+=0.001;document.getElementById("fps").textContent = ohcrap;
+        //Frame counter, i think its something with delta time?
+        timedifference = (Date.now() - lasttimeupdate);
+        //console.log(temptime);
+        var framerate = Math.floor(1000/(timedifference));
+       // document.getElementById("fps").textContent = framerate;
+        lasttimeupdate = Date.now();
+        window.requestAnimationFrame(update);
+    }
+    function draw(ps, ts, m, C) {
+        for(var i=0; i<ts.length; i+=3) {
+            var p0 = ts[i]*3, p1 = ts[i+1]*3, p2=ts[i+2]*3;
+            var a = vertexShader(ps[p0], ps[p0+1], ps[p0+2], m);
+            var b = vertexShader(ps[p1], ps[p1+1], ps[p1+2], m);
+            var c = vertexShader(ps[p2], ps[p2+1], ps[p2+2], m);
+            fragmentShader(a,b,c, C);
+        }
+    }
+
+    function vertexShader(x,y,z, m) {
+        var x0 = m[0]*x+m[1]*y+m[ 2]*z+m[ 3];
+        var y0 = m[4]*x+m[5]*y+m[ 6]*z+m[ 7];
+        var z0 = m[8]*x+m[9]*y+m[10]*z+m[11];
+        return [x0,y0,z0];
+    }
+
+    // you can make a Z-buffer, sampling from texture, phong shading... 
+    //...not that i know how to do that. i don't even know what phong shading is. (ok i looked it up its just fancy shading) 
+    function fragmentShader(a,b,c, C) { 
+        var mz=Math.min(a[2],b[2],c[2]);  if(mz<0.05) { return; }
+        var sna = fov;//fov
+        var rec = (window.innerWidth/2);//where camera is x axis
+        var kne = (window.innerHeight/2);//where camera is y axis (currently both of these are centered)
+        var x0=rec+sna*a[0]/a[2], y0=kne+sna*a[1]/a[2];  
+        var x1=rec+sna*b[0]/b[2], y1=kne+sna*b[1]/b[2]; 
+        var x2=rec+sna*c[0]/c[2], y2=kne+sna*c[1]/c[2];
+        // we should loop through all pixels of a 2D triangle ...
+        // but we just stroke its outline
+        ctx.beginPath();
+        ctx.moveTo(x0,y0);  ctx.lineTo(x1,y1);  ctx.lineTo(x2,y2);  ctx.lineTo(x0,y0);
+        ctx.fillStyle = C;
+        if(fillit){
+            ctx.fill();
+        }
+        if(strokeit){
+            ctx.strokeStyle = "#000000"
+        }else{
+            ctx.strokeStyle = C;
+        }
+        ctx.stroke();
+    }
+    function contains(list, thing){
+        for(var i=0;i<list.length;i++){
+            if(list[i]==thing){
+                return i;
+            }
+            return false;
+        }
+    }
+    //TODO: rework this to just return the list based on the angle input
+    function movementXZ(l,r,u,d,angle,speed){
+        returnlist = [0,0];
+        if(!l&&!r&&!u&&!d){return [0,0];}
+        if((l&&r&&!u&&!d)||(u&&d&&!l&&!r)){return [0,0];}
+        //invert angle
+        angle=(angle+180+(180-2*angle))%360;
+        //THE BLOODY THING'S IN RADIANS
+        let mz = Math.sin(angle*(Math.PI/180))*speed;//this outputs the z motion I think
+        let mx = Math.cos(angle*(Math.PI/180))*speed;//should be the x motion
+        if(u){returnlist = [mz,mx*-1];}
+        if(d){returnlist = [mz*-1,mx];}
+        if(l){returnlist = [mx,mz];}
+        if(r){returnlist = [mx*-1,mz*-1];}
+        mz = Math.sin((angle+45)*(Math.PI/180))*speed;//x motion using the angle+45 to do something
+        mx = Math.cos((angle+45)*(Math.PI/180))*speed;//should be the x motion
+        if(l&&u){returnlist = [mz,mx*-1];}
+        if(r&&u){returnlist = [mx*-1,mz*-1];}
+        if(l&&d){returnlist = [mx,mz];}
+        if(r&&d){returnlist = [mz*-1,mx];}
+        return returnlist;
+    }
+</script>

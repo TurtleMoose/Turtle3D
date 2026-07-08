@@ -1,0 +1,101 @@
+<html>
+    <canvas style="left:0;top:0;position:fixed;/*cursor:none;*/"id="cnv"></canvas>
+    <div id="fps"style="position:absolute;left:0;top:0;">fps</div>
+    <div id="coo"style="position:absolute;left:0;top:20;">coo</div>
+    <div id="tes"style="position:absolute;left:0;top:60;"></div>
+    <div id="ins"style="text-align:center;position:absolute;left:0%;top:0;width:100%;">WASD to move, arrow keys rotate camera, E/Q change fov, 1 for jitter and 2 for shatter
+        <br>U/I to rotate on XY axis (debug), J/K to rotate on XZ axis (debug), N/M to rotate on YZ axis (debug)
+        <br>[/{ to disable stroke (debug)(wip), ]/} to enable/disable fill (debug)(wip)
+    </div>
+</html>
+<script>
+    //Key controls
+    let Key = {
+        //KEYBINDS----------------------------------------------------
+        jump: " ",
+        rotateLeft: "ArrowLeft",
+        rotateRight: "ArrowRight",
+        rotateUp: "ArrowUp",
+        rotateDown: "ArrowDown",
+        crouch: "Control",
+        sprint: "Shift",
+        forward: "w",
+        backward: "s",
+        left: "a",
+        right: "d",
+        fovUp: "e",
+        fovDown: "q",
+        //all keybinds. you can declare other variables for the same keys if you want to make it more readable.
+        //kind of organized in the layout of a keyboard
+        escape: "Escape", f1: "F1", f2: "F2", f3: "F3", f4: "F4", f5: "F5", f6: "F6", f7: "F7", f8: "F8", f9: "F9", f10: "F10", f11: "F11", f12: "F12", scrollLock: "ScrollLock", pause: "Pause", 
+        tilde: "~", exclamation: "!", at: "@", hash: "#", dollar: "$", percent: "%", carrot: "^", and: "&", asterisk: "*", leftParen: "(", rightParen: ")", score: "_", plus: "+",
+        backtick: "`",one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", zero: "0", minus: "-", equals: "=", backspace: "Backspace",
+        insert: "Insert", home: "Home", pageup: "PageUp", delete: "Delete", end: "End", pagedown: "PageDown", numLock: "NumLock",
+        tab: "Tab", q: "q", w: "w", e: "e", r: "r", t: "t", y: "y", u: "u", i: "i", o: "o", p: "p", leftSquare: "[", rightSquare: "]", leftBracket: "{", rightBracket: "}",
+        capsLock: "CapsLock", a: "a", s: "s", d: "d", f: "f", g: "g", h: "h", j: "j", k: "k", l: "l", semicolon: ";", colon: ":", singleQuote: "'", doubleQuote: "\"", bar: "|", backslash: "\\", enter: "Enter",
+        shift: "Shift", z: "z", x: "x", c: "c", v: "v", b: "b", n: "n", m: "m", comma: ",", period: ".",  leftCarrot: "<", rightCarrot: ">", slash: "/", question: "?",
+        control: "Control", meta: "Meta", alt: "Alt", space: " ", menu: "ContextMenu", arrowLeft: "ArrowLeft", arrowRight: "ArrowRight", arrowUp: "ArrowUp", arrowDown: "ArrowDown",
+        //END KEYBINDS------------------------------------------------
+        //the rest of these stay.
+        pressed: {},
+        isDown: function (key){return this.pressed[key.toLowerCase()];},
+        keydown: function (event){this.pressed[event.key.toLowerCase()] = true;},
+        keyup: function (event){delete this.pressed[event.key.toLowerCase()];}
+    }
+    window.addEventListener("keyup", function(event) {Key.keyup(event);});
+    window.addEventListener("keydown", function(event) {Key.keydown(event);});
+</script>
+<script src="3dhouse.js">
+</script>
+<script>
+    //Build boxes below here
+    //const [object name] = new box(centerx, centery, centerz, width, height, depth, color, corporeal)
+    //const box0 = new box(3.5,1.5,-4,10,3,0.1,0,"rgba(0,100,255,1)",1);
+    //front wall
+    massBox(-.75, 0.265, -4, 1.182, 0.9625, 0.1, 12, 3, 1, 0, 0, 0, "rgb(0,100,255)", 1, 1);
+    massBox(-.75, 0.265, -4, 1.182, 0.9625, 0.1, 2, 1, 1, 0, 0, 0, "rgb(0,100,255)", 1, 1);
+    massBox(-.75, 0.265, -4, 1.182, 0.9625, 0.1, 2, 1, 1, 0, 0, 0, "rgb(0,100,255)", 1, 1);
+    massBox(-.75, 0.265, -4, 1.182, 0.9625, 0.1, 2, 1, 1, 0, 0, 0, "rgb(0,100,255)", 1, 1);
+    massBox(-.75, 0.265, -4, 1.182, 0.9625, 0.1, 2, 1, 1, 0, 0, 0, "rgb(0,100,255)", 1, 1);
+    //massBox()
+    //right angle
+    massBox(8.5, 0.01, -3.8, 0.5, 0.45, 0.1, 1, 5, 1, 0, 0, 45, "rgb(0,130,255)", 1, 1);
+    massBox(8.5+(Math.sqrt(2))/4, 0.01, -3.8+(Math.sqrt(2)/4), 0.5, 0.45, 0.1, 1, 5, 1, 0, 0, 45, "rgb(0,130,255)", 1, 1);
+    //left angle
+    massBox(11.25, 0.01, -3.45, 0.5, 0.45, 0.1, 1, 5, 1, 0, 0, -45, "rgb(0,90,255)", 1, 1);
+    massBox(12.31-(Math.sqrt(2)/2), 0.01, -3.45-(Math.sqrt(2)/4), 0.5, 0.45, 0.1, 1, 5, 1, 0, 0, -45, "rgb(0,90,255)", 1, 1);
+    //front angle wall
+    massBox(9.2, 0.01, -3.3, 0.53, 0.45, 0.1, 4, 5, 1, 0, 0, 0, "rgb(0,110,255)", 1, 1);
+    //side wall
+    massBox(-1.35, 0.26, -9.45, 0, 1, 1, 1, 3, 6, 0, 0, 0, "rgb(0,120,255)", 1, 1);
+    //roof
+    massBox(-0.985, 3, -4, 1.035, 1, 0.1, 7, 1, 1, 0, 50, 0, "rgb(50,50,50)", 1, 1);
+    massBox(-1, 2.8873+(Math.sqrt(2)/2), -4-(Math.sqrt(2)/2), 1, 1, 0.1, 8, 1, 1, 0, 50, 0, "rgb(50,50,50)", 1, 1);
+    massBox(-1, 2.8873-0.1127+Math.sqrt(2), -4-(Math.sqrt(2)), 1, 1, 0.1, 9, 1, 1, 0, 50, 0, "rgb(50,50,50)", 1, 1);
+    massBox(-1, 2.8873-0.1127-0.1127+((Math.sqrt(2)/2)*3), -4-((Math.sqrt(2)/2)*3), 1, 1, 0.1, 10, 1, 1, 0, 50, 0, "rgb(50,50,50)", 1, 1);
+    massBox(-1, 2.8873-0.1127-0.1127-0.1127+(Math.sqrt(2)*2), -4-(Math.sqrt(2)*2), 1, 1, 0.1, 11, 1, 1, 0, 50, 0, "rgb(50,50,50)", 1, 1);
+    
+    massBox(-1.35, 3, -7.535-1.415-1.415, 0.3, 1, 0.1, 1, 1, 1, 0, 50, 180, "rgb(50,50,50)", 1, 1);
+    massBox(-1.35, 2.8873+(Math.sqrt(2)/2), -7.535-1.415-(Math.sqrt(2)/2), 0.3, 1, 0.1, 1, 1, 1, 0, 50, 180, "rgb(50,50,50)", 1, 1);
+    massBox(-1.35, 2.8873-0.1127+Math.sqrt(2), -7.535-(Math.sqrt(2)), 0.3, 1, 0.1, 1, 1, 1, 0, 50, 180, "rgb(50,50,50)", 1, 1);
+    massBox(-1.35, 2.8873-0.1127-0.1127+((Math.sqrt(2)/2)*3), -6.12-((Math.sqrt(2)/2)*3), 0.3, 1, 0.1, 1, 1, 1, 0, 50, 180, "rgb(50,50,50)", 1, 1);
+    massBox(-1.35, 2.8873-0.1127-0.1127-0.1127+(Math.sqrt(2)*2), -4.7-(Math.sqrt(2)*2), 0.3, 1, 0.1, 1, 1, 1, 0, 50, 180, "rgb(50,50,50)", 1, 1);
+
+    massBox(8.75-0.70710678-0.70710678-0.70710678-0.70710678, 3, -4.025, 1, 1, 0.1, 1, 1, 1, 0, 50, 90, "rgb(50,50,50)", 1, 1);
+    massBox(8.75-0.70710678-0.70710678-0.70710678, 2.8873+(Math.sqrt(2)/2), -3.815-(Math.sqrt(2)/2), 1, 1, 0.1, 1, 1, 6, 0, 50, 90, "rgb(50,50,50)", 1, 1);
+    massBox(8.75-0.70710678-0.70710678, 2.8873-0.1127+Math.sqrt(2), -3.81-(Math.sqrt(2)), 1, 1, 0.1, 5, 1, 13, 0, 50, 90, "rgb(50,50,50)", 1, 1);
+    massBox(8.75-0.70710678, 2.8873-0.1127-0.1127+((Math.sqrt(2)/2)*3), -3.805-((Math.sqrt(2)/2)*3), 1, 1, 0.1, 1, 1, 20, 0, 50, 90, "rgb(50,50,50)", 1, 1);
+    massBox(8.75, 2.8873-0.1127-0.1127-0.1127+(Math.sqrt(2)*2), -4-(Math.sqrt(2)*2), 1, 1, 0.1, 1, 1, 29, 0, 50, 90, "rgb(50,50,50)", 1, 1);
+
+    massBox(12.28, 3, -0.85-(Math.sqrt(2)*2), 0.3, 1, 0.1, 1, 1, 1, 0, 50, -90, "rgb(50,50,50)", 1, 1);
+    massBox(11.57, 2.8873+(Math.sqrt(2)/2), -0.85-(Math.sqrt(2)*2), 0.3, 1, 0.1, 1, 1, 1, 0, 50, -90, "rgb(50,50,50)", 1, 1);
+    massBox(10.865, 2.8873-0.1127+Math.sqrt(2), -0.85-(Math.sqrt(2)*2), 0.3, 1, 0.1, 1, 1, 1, 0, 50, -90, "rgb(50,50,50)", 1, 1);
+    massBox(10.16, 2.8873-0.1127-0.1127+((Math.sqrt(2)/2)*3), -0.85-(Math.sqrt(2)*2), 0.3, 1, 0.1, 1, 1, 1, 0, 50, -90, "rgb(50,50,50)", 1, 1);
+    massBox(9.45, 2.8873-0.1127-0.1127-0.1127+(Math.sqrt(2)*2), -0.85-(Math.sqrt(2)*2), 0.3, 1, 0.1, 1, 1, 1, 0, 50, -90, "rgb(50,50,50)", 1, 1);
+    
+    //Set camera initial position, angle, fov, move speed, and rendering stroke and fill
+    //Currently set to default. Change if needed                                       EXPERIMENTAL                             EXPERIMENTAL
+    //initialize(camX, camY, cameZ, camAngle, playerSpeed, camSpeed, FOV, background, renderdistance, renderStrokes, renderFill, upDownLook)
+    initialize(-3.5,1.7,3.55,-20,0.1,0.1,600,"#88AA88",1000,0,1,0);
+    //add interactability below
+</script>

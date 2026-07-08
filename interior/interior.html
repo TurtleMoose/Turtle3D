@@ -1,0 +1,165 @@
+<html>
+    <body onresize="resizeFOV()" onmousemove="mousePos(event)" onload="paused=false;update();">
+        <canvas style="left:0;top:0;position:fixed;/*cursor:none;*/"id="cnv"></canvas>
+        <div id="p" style="left:0;top:40%;position:fixed;width:100%;height:10%;text-align:center;opacity:0;font-size:40px;font-family:monospace;">paused<br>backtick (`) to resume</div>
+        <div style="position:absolute;left:49.95%;top:49.95%;width:0.1%;height:0.1%;background-color:FFF;"></div>
+        <div id="fps"style="position:absolute;left:0;top:0;">fps</div>
+        <div id="FSW"style="position:absolute;transition:1s;color:FFF;background-color:rgba(0,0,0,0.5);opacity:0;left:40%;top:40;width:20%;text-align:center;">Use Backtick (`) to Enter/Exit Fullscreen</div>
+        <div id="coo"style="position:absolute;left:0;top:20;">coo</div>
+        <div id="tes"style="position:absolute;left:0;top:100;"></div>
+        <div id="ins"style="position:absolute;left:30%;text-align:center;top:0;width:40%;">WASD to move, L/R arrow keys rotate, E/Q change fov, 1 for jitter and 2 for shatter, U/I J/K N/M rotate debug</div>
+    </body>
+</html>
+<script>
+    //Key controls
+    let Key = {
+        //KEYBINDS----------------------------------------------------
+        jump: " ",
+        rotateLeft: "ArrowLeft",
+        rotateRight: "ArrowRight",
+        rotateUp: "ArrowUp",
+        rotateDown: "ArrowDown",
+        crouch: "Control",
+        sprint: "Shift",
+        forward: "w",
+        backward: "s",
+        left: "a",
+        right: "d",
+        fovUp: "e",
+        fovDown: "q",
+        //all keybinds. you can declare other variables for the same keys if you want to make it more readable.
+        //kind of organized in the layout of a keyboard
+        escape: "Escape", f1: "F1", f2: "F2", f3: "F3", f4: "F4", f5: "F5", f6: "F6", f7: "F7", f8: "F8", f9: "F9", f10: "F10", f11: "F11", f12: "F12", scrollLock: "ScrollLock", pause: "Pause", 
+        tilde: "~", exclamation: "!", at: "@", hash: "#", dollar: "$", percent: "%", carrot: "^", and: "&", asterisk: "*", leftParen: "(", rightParen: ")", score: "_", plus: "+",
+        backtick: "`",one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", zero: "0", minus: "-", equals: "=", backspace: "Backspace",
+        insert: "Insert", home: "Home", pageup: "PageUp", delete: "Delete", end: "End", pagedown: "PageDown", numLock: "NumLock",
+        tab: "Tab", q: "q", w: "w", e: "e", r: "r", t: "t", y: "y", u: "u", i: "i", o: "o", p: "p", leftSquare: "[", rightSquare: "]", leftBracket: "{", rightBracket: "}",
+        capsLock: "CapsLock", a: "a", s: "s", d: "d", f: "f", g: "g", h: "h", j: "j", k: "k", l: "l", semicolon: ";", colon: ":", singleQuote: "'", doubleQuote: "\"", bar: "|", backslash: "\\", enter: "Enter",
+        shift: "Shift", z: "z", x: "x", c: "c", v: "v", b: "b", n: "n", m: "m", comma: ",", period: ".",  leftCarrot: "<", rightCarrot: ">", slash: "/", question: "?",
+        control: "Control", meta: "Meta", alt: "Alt", space: " ", menu: "ContextMenu", arrowLeft: "ArrowLeft", arrowRight: "ArrowRight", arrowUp: "ArrowUp", arrowDown: "ArrowDown",
+        //END KEYBINDS------------------------------------------------
+        //the rest of these stay.
+        pressed: {},
+        isDown: function (key){return this.pressed[key.toLowerCase()];},
+        keydown: function (event){this.pressed[event.key.toLowerCase()] = true;},
+        keyup: function (event){delete this.pressed[event.key.toLowerCase()];}
+    }
+    window.addEventListener("keyup", function(event) {Key.keyup(event);});
+    window.addEventListener("keydown", function(event) {Key.keydown(event);});
+    //disables context menu on right click
+    window.addEventListener("contextmenu", e => e.preventDefault());
+    //button things
+    let Mouse = {
+        left: false,
+        middle: false,
+        right: false,
+        x: 0,
+        y: 0
+    }
+    document.addEventListener('mousedown', function(event) {
+        if (event.button === 0) { // left button
+            Mouse.left = true;
+        }else{
+            Mouse.left = false;
+        }
+        if (event.button === 1) { // Middle button
+            Mouse.middle = true;
+        }else{
+            Mouse.middle = false;
+        }
+        if (event.button === 2) { // Right button
+            event.preventDefault();
+            Mouse.right = true;
+        }else{
+            Mouse.right = false;
+        }
+    });
+    document.addEventListener('mouseup', function(event) {
+        if (event.button === 0) { // left button
+            Mouse.left = false;
+        }
+        if (event.button === 1) { // Middle button
+            Mouse.middle = false;
+        }
+        if (event.button === 2) { // Right button
+            event.preventDefault();
+            Mouse.right = false;
+        }
+    });
+</script>
+<script src="3dwalking.js">
+</script>
+<script>
+    document.addEventListener(
+        "keydown",
+        (e) => {
+            if (e.key === "Escape") {
+                //  toggleFullScreen();
+                //togglePointerLock();
+                if(paused){
+                    paused = false;
+                    update();
+                }else{
+                    paused = true;
+                    pause();
+                }
+            }
+            // if(!paused&&!document.pointerLockElement){
+            //     document.documentElement.requestPointerLock();
+            // }
+        },
+        false,
+    );
+    document.addEventListener(
+        "pointerlockchange",
+        (e) => {
+            if(!document.pointerLockElement){
+                paused = true;
+                pause();
+            }
+        },
+        false,
+    );
+    function togglePointerLock(){
+        if(document.pointerLockElement==null) {
+            document.documentElement.requestPointerLock();
+        }else{
+            document.exitPointerLock();
+        }
+    }
+    function toggleFullScreen(){
+        if(!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+        }else if (document.exitFullscreen) {
+            document.exitFullscreen();
+        }
+        document.getElementById("FSW").style.opacity = 0.9;
+        setTimeout(()=>{document.getElementById("FSW").style.opacity = 0;},2000);
+    }
+    //Build boxes below here
+    //const [object name] = new box(centerx, centery, centerz, width, height, depth, color, corporeal, withplayer)
+    //floor
+    massBox(0.5,-0.625,0.5,  1,0.25,1, 20,1,20, 0,0,0,"rgb(0,100,0)",1,0);
+    //right
+    massBox(0,0,0.5,  0.25,1,1, 1,3,20, 0,0,0,"rgb(0,100,40)",1,0);
+    //left
+    massBox(20.125,0,0.5, 0.25,1,1, 1,3,20, 0,0,0,"rgb(0,100,40)",1,0);
+    //back
+    massBox(0.5,0,20,  1,1,0.25, 20,3,1, 0,0,0,"rgb(100,100,0)",1,0);    
+    //front
+    massBox(0.5,0,0,  1,1,0.25, 20,3,1, 0,0,0,"rgb(100,100,0)",1,0);
+    //middle
+    massBox(5,0,0.5,  0.25,1,1, 1,3,10, 0,0,0,"rgb(0,100,40)",1,0);
+    //celing
+    massBox(0.5,2.625,0.5,  1,0.25,1, 20,1,20, 0,0,0,"rgb(0,100,0)",1,0);
+    
+    const stick = new box(-.4,0.4,-0.5,0.01,0.4,0.01,-15,-10,0,"brown",1,3);
+    //firstx, firsty, firstz, xdim, ydim, zdim, xval, yval, zval, rotaXY, rotaYZ, rotaXZ, color, corp
+    //Set camera initial position, angle, fov, move speed, and rendering stroke and fill
+    //Currently set to default. Change if needed                                                                                        EXPERIMENTAL
+    //initialize(camX, camY, camZ, camAngle, playerSpeed, sprintmod, camSpeed, FOV, background, maxframerate, renderStrokes, renderFill, upDownLook)
+    initialize(0,0.5,0, 0, 0.1,3,(5*(Math.PI/180)),window.innerHeight,"#9999F9",100,0,1,1);
+    setCamPos(10,1.5,10)
+    //add interactability below
+</script>
+    

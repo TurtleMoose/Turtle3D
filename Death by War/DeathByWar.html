@@ -1,0 +1,54 @@
+<html>
+    <title>Death By War</title>
+    <canvas style="left:0;top:0;position:fixed;"id="cnv"></canvas>
+    <div id="fps"style="position:absolute;left:0;top:0;">fps</div>
+    <div id="coo"style="position:absolute;left:0;top:20;">coo</div>
+</html>
+<script>
+    //Key controls
+    let Key = {
+        //KEYBINDS----------------------------------------------------
+        up: "w", up2: 'W',
+        down: "s", down2: 'S',
+        rotateLeft: "ArrowLeft",
+        rotateRight: "ArrowRight",
+        forward: "ArrowUp",
+        backward: "ArrowDown",
+        left: "a", left2: "A",
+        right: "d", right2: "D",
+        fovUp: "e", fu2: 'E',
+        fovDown: "q", fu1: 'Q',
+        speed: "Shift",
+        //END KEYBINDS------------------------------------------------
+        //the rest of these stay.
+        pressed: {},
+        isDown: function (key){return this.pressed[key];},
+        keydown: function (event){this.pressed[event.key] = true;},
+        keyup: function (event){delete this.pressed[event.key];}
+    }
+    window.addEventListener("keyup", function(event) {Key.keyup(event);});
+    window.addEventListener("keydown", function(event) {Key.keydown(event);});
+</script>
+<script src="main.js">
+</script>
+<script>
+    //Build boxes below here
+    //const [object name] = new box(centerx, centery, centerz, width, height, depth, color, corporeal)
+    const box0 = new box(3.5,1,-4,0.5,0.5,0.5,"rgba(255,100,0,1)",1);
+    const box1 = new box(3,1.5,-4,0.5,0.5,0.5,"rgba(255,250,0,1)",1);
+    const box2 = new box(3,0.5,-4,0.5,0.5,0.5,"rgba(255,0,100,1)",1);
+    const box3 = new box(2.5,0,-4,0.5,.5,0.5,"rgba(255,0,250,1)",1);
+    const box4 = new box(3,-0.5,-4,0.5,0.5,0.5,"rgba(255,100,100,1)",1);
+    const box5 = new box(3.5,-0.5,-4,0.5,0.5,0.5,"rgba(2,100,100,1)",1);
+    const box6 = new box(2.5,-0.5,-4,0.5,0.5,0.5,"rgba(25,10,100,1)",1);
+    const box7 = new box(2.5,0.5,-4,0.5,0.5,0.5,"rgba(2,10,00,1)",1);
+    const box8 = new box(3.5,0.5,-4,0.5,0.5,0.5,"rgba(255,255,200,1)",1);
+    const box9 = new box(3.5,1.5,-4,0.5,0.5,0.5,"rgba(100,100,100,1)",1);
+    const boxA = new box(2.5,1.5,-4,0.5,0.5,0.5,"rgba(0,0,255,1)",1);
+    //Set camera initial position, angle, fov, move speed, and rendering stroke and fill
+    //Currently set to default. Change if needed
+    //initialize(cameraX, cameraY, cameraZ, cameraAngle, playerSpeed, FOV, renderStrokes, renderFill)
+    initialize(3,0.5,0,0,0.1,600,0,1);
+    //add interactability below
+
+</script>

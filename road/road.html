@@ -1,0 +1,110 @@
+<html style="color:white;">
+    <body onresize="resizeFOV()">
+        <canvas style="left:0;top:0;position:fixed;/*cursor:none;*/"id="cnv"></canvas>
+        <div id="fps"style="position:absolute;left:0;top:0;">fps</div>
+        <div id="coo"style="position:absolute;left:0;top:20;">coo</div>
+        <div id="tes"style="position:absolute;left:0;top:100;"></div>
+    </body>
+</html>
+<script>
+    //Key controls
+    let Key = {
+        //KEYBINDS----------------------------------------------------
+        jump: "",//" ",
+        rotateLeft: "ArrowLeft",
+        rotateRight: "ArrowRight",
+        rotateUp: "ArrowUp",
+        rotateDown: "ArrowDown",
+        crouch: "",//"Control",
+        sprint: "Shift",
+        forward: "w",
+        backward: "s",
+        left: "a",
+        right: "d",
+        fovUp: "e",
+        fovDown: "q",//it just easier to leave these than fix it lol
+        //all keybinds. you can declare other variables for the same keys if you want to make it more readable.
+        //kind of organized in the layout of a keyboard
+        one: "1", two: "2", u: "u", i: "i",leftSquare: "[", rightSquare: "]", leftBracket: "{", rightBracket: "}", j: "j", k: "k", n: "n", m: "m",
+        //END KEYBINDS------------------------------------------------
+        //the rest of these stay.
+        pressed: {},
+        isDown: function (key){return this.pressed[key/*.toLowerCase()*/];},
+        keydown: function (event){this.pressed[event.key/*.toLowerCase()*/] = true;},
+        keyup: function (event){delete this.pressed[event.key/*.toLowerCase()*/];}
+    }
+    window.addEventListener("keyup", function(event) {Key.keyup(event);});
+    window.addEventListener("keydown", function(event) {Key.keydown(event);});
+    window.addEventListener("contextmenu", e => e.preventDefault());
+    //button things
+    let Mouse = {
+        left: false,
+        middle: false,
+        right: false
+    }
+    document.addEventListener('mousedown', function(event) {
+        if (event.button === 0) { // left button
+            Mouse.left = true;
+        }else{
+            Mouse.left = false;
+          }
+        if (event.button === 1) { // Middle button
+            Mouse.middle = true;
+        }else{
+            Mouse.middle = false;
+        }
+        if (event.button === 2) { // Right button
+            event.preventDefault();
+            Mouse.right = true;
+        }else{
+            Mouse.right = false;
+        }
+    });
+    document.addEventListener('mouseup', function(event) {
+        if (event.button === 0) { // left button
+            Mouse.left = false;
+          }
+        if (event.button === 1) { // Middle button
+            Mouse.middle = false;
+        }
+        if (event.button === 2) { // Right button
+            event.preventDefault();
+            Mouse.right = false;
+        }
+    });
+    let lightdist = 6.5;
+    let ldminus = 4;
+</script>
+<script src="3droad.js">
+</script>
+<script>
+    //main grass and road
+    massBox(.75,  0,-8,  0.475,0.25,0.5, 16,1,20, 0,0,0,"rgb(0,30,0)",1,0);
+    massBox2c(0,    0,-30, 0.05, 0.25,0.5, 1, 1,60, 0,0,0,["rgb(100,100,0)","rgb(40,40,40)"],2,1,0);
+    massBox(.264, 0,-20, 0.475,0.25,0.5, 1, 1,42, 0,0,0,"rgb(40,40,40)",1,0);
+    massBox(-.264,0,-20, 0.475,0.25,0.5, 1, 1,42, 0,0,0,"rgb(40,40,40)",1,0);
+    massBox(-7.87,0,-8,  0.475,0.25,0.5, 16,1,20, 0,0,0,"rgb(0,30,0)",1,0);
+    //distant grass and road
+    new box(5.5,0,-20, 20,0.25,30, 0,0,0,"rgb(0,30,0)",1,0);
+    new box(-5.5,0,-20, 20,0.25,25, 0,0,0,"rgb(0,30,0)",1,0);
+    new box(0.25,0,-20, 0.475,0.25,25, 0,0,0,"rgb(40,40,40)",1,0);
+    new box(0,0,-20, 0.05,0.25,15, 0,0,0,"rgb(100,100,0)",1,0);
+    new box(-0.25,0,-20, 0.475,0.25,25, 0,0,0,"rgb(40,40,40)",1,0);
+    
+    //stars
+    new box(100, 10, -100, .15,.15,.15, 0,0,0,"white",1,1);
+    for(var i=0;i<500;i++){
+        let min=220;
+        let zstart = -100
+        let zchange = 10;
+        let coloryes = "rgba("+(min+Math.random()*(255-min))+","+(min+Math.random()*(255-min))+","+(min+Math.random()*(255-min))+","+((Math.random()/2)+.1)+")";
+        new box((Math.floor(Math.random()*440)/2)-110, (Math.floor(Math.random()*100)/2)+1, zstart+((Math.random()*zchange)-(zchange/2)),    .1,.1,.1, 0,0,0,coloryes,1,1);
+    }
+    //firstx, firsty, firstz, xdim, ydim, zdim, xval, yval, zval, rotaXY, rotaYZ, rotaXZ, color, corp, separate
+
+    //Set camera initial position, angle, fov, move speed, and rendering stroke and fill
+    //Currently set to default. Change if needed                                                                                         EXPERIMENTAL
+    //initialize(camX, camY, cameZ, camAngle, playerSpeed, sprintmod, camSpeed, FOV, background, maxframerate, renderStrokes, renderFill, upDownLook)
+    initialize(-0.15,0.386,0,0,0.1,25,(5*(Math.PI/180)),620,"#090909",100,0,1,0);
+  //  initialize(0,    0.5,  0,0,0.1,3, (5*(Math.PI/180)),620,"#9999F9",100,0,1,0);
+</script>

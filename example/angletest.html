@@ -1,0 +1,22 @@
+<html style="font-family:mono">
+    <div id="e"></div>
+</html>
+<script>
+    function getNormal(o,t,h,vector){
+        let v1 = [t[0]-o[0],t[1]-o[1],t[2]-o[2]];
+        let v2 = [h[0]-o[0],h[1]-o[1],h[2]-o[2]];
+
+        let n = [v1[1]*v2[2]-v1[2]*v2[1],v1[2]*v2[0]-v1[0]*v2[2],v1[0]*v2[1]-v1[1]*v2[0]];
+        if(vector){
+            return n.map(t => t/Math.hypot(n[0], n[1], n[2]));
+        }
+        
+        const angleX = Math.acos(n.map(t => t/Math.hypot(n[0], n[1], n[2]))[0])*(180/Math.PI);
+        const angleY = Math.acos(n.map(t => t/Math.hypot(n[0], n[1], n[2]))[1])*(180/Math.PI);
+        const angleZ = Math.acos(n.map(t => t/Math.hypot(n[0], n[1], n[2]))[2])*(180/Math.PI);
+
+        return [angleX, angleY, angleZ];
+    }
+    document.getElementById("e").innerText = getNormal([0,1,2],[1,0,1],[1,0,0])
+    document.getElementById("e").innerText += "\n"+getNormal([0,1,0],[0,0,1],[1,0,0],true)
+</script>
